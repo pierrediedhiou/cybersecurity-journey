@@ -3242,3 +3242,111 @@ intelligence sharing between organizations in near real-time
 ✅ Use STIX-formatted intel to enrich SIEM detection rules
 ✅ Cross-reference IOCs from threat intel against your logs
 ✅ Document vulnerability triage decisions for audit trail
+## Report Writing for SOC L2
+
+### Audience-Specific Reporting
+Different audiences need different reports from the same incident:
+
+| Audience | Focus | Style |
+|----------|-------|-------|
+| **C-level leadership** | Business impact, risk, cost | Non-technical, executive summary |
+| **MSSP customers** | What happened, what was done | Clear, professional, moderate detail |
+| **DFIR team members** | Raw facts and evidence | Technical, dense, no filler |
+
+**Key principle:** DFIR teams care less about style and language
+and more about raw facts. **One page of real SIEM findings is
+worth more than ten pages of filler text.**
+
+---
+
+### DFIR Handover Notes — Required Sections
+
+| Section | What to Include |
+|---------|-----------------|
+| **Incident Context** | How everything started, what log sources the SOC monitors |
+| **Attack Timeline** | When and where the attack started, step-by-step progression |
+| **Attack Scope** | All affected hosts, users and related assets |
+| **Performed Actions** | What response actions have already been taken (by SOC or customer) |
+| **Raw Indicators** | IPs, domains, hashes, scripts, tools and other IOCs identified |
+
+---
+
+### DFIR Handover Notes Template
+Incident Handover Notes — [Incident ID]
+Incident Context
+• Detection source: [SIEM/EDR alert name]
+• Monitored log sources: [auth.log, Sysmon, firewall, etc]
+• Initial trigger: [what alerted the SOC]
+Attack Timeline
+Timestamp	Event	Source
+2026-12-02 09:14	Initial Access via RDP brute force	auth.log
+2026-12-02 09:17	Discovery commands executed	Sysmon Event 1
+2026-12-02 09:22	Payload downloaded from C2	Sysmon Event 3
+Attack Scope
+Performed Actions
+• Affected hosts: [hostname, IP]
+• Affected users: [username, role]
+• Affected systems/data: [databases, file shares, etc]
+Performed Actions
+- Host isolated via EDR
+- Compromised credentials reset
+- Firewall rule added to block C2 IP
+- Logs preserved for forensics
+Raw Indicators (IOCs)
+Type	Value
+IP	185.220.101.45
+Domain	malicious-c2.com
+SHA256	a1b2c3d4e5f6...
+File	payload.exe
+
+---
+
+### Why "One Page Beats Ten Pages of Filler"
+❌ Bad DFIR handover:
+"The team noticed some unusual activity on the network that
+appeared concerning. After investigating for some time, we
+believe there may have been unauthorized access, though the
+full scope is still being determined..."
+
+✅ Good DFIR handover:
+Initial Access: RDP brute force from 185.220.101.45 at 09:14
+Discovery: whoami, systeminfo, net user executed at 09:17
+C2: Beaconing to malicious-c2.com:443 every 60s starting 09:22
+Affected host: WKSTN-042 (10.0.5.112), user: jsmith
+
+The second version gives the DFIR team everything they need to
+continue the investigation immediately — no interpretation needed.
+
+---
+
+### Responsible AI Usage in Report Writing
+
+**Where GenAI helps:**
+| Use Case | Benefit |
+|----------|---------|
+| **Summarizing incidents** | Condenses raw technical findings into readable summaries |
+| **Adapting style for audience** | Rewrites the same facts for executives vs technical teams |
+| **Drafting initial reports** | Speeds up report writing from raw notes |
+
+**Responsible usage principles:**
+✅ AI should summarize YOUR findings, not invent new ones
+✅ Always verify AI-generated content against raw evidence
+✅ Never paste sensitive data (IPs, credentials) into public AI tools
+without organizational approval
+✅ Use AI for style/clarity, not for technical accuracy claims
+✅ Human analyst remains responsible for final report accuracy
+✅ Check organizational policy on AI tool usage before using it
+with incident data
+
+---
+
+### Report Writing SOC Checklist
+✅ Identify the audience before writing (C-level, customer, DFIR)
+✅ For DFIR reports: facts and evidence over narrative style
+✅ Include incident context, timeline, scope, actions and IOCs
+✅ Use tables and structured format — not prose paragraphs
+✅ Timestamp every event in the timeline
+✅ List all IOCs in a structured, copy-paste ready format
+✅ Document what has already been done to avoid duplicate work
+✅ If using GenAI, verify all technical details against raw evidence
+✅ Never include sensitive incident data in public AI tools
