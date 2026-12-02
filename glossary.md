@@ -444,6 +444,11 @@ actually executing it in a controlled sandbox environment and
 observing its real behavior. Malware faces an inherent dilemma —
 it must execute to fulfill its purpose, which is exactly what
 dynamic analysis exploits to reveal its true behavior
+- **DFIR Handover Notes** — A technical report written for DFIR
+(Digital Forensics and Incident Response) teams focusing on raw
+facts, evidence and actionable technical details rather than
+narrative style, allowing the DFIR team to continue the
+investigation where the SOC left off
 ## E
 - **Encryption** — Process of encoding data so only authorized parties can read it
 - **Enumeration** — Systematically gathering information about a target system
@@ -571,6 +576,10 @@ virtual hosts and cloud storage buckets using wordlists
 - **Google Dorking** — Using advanced search engine operators to
 find sensitive information and confidential files that are publicly
 indexed on the internet
+- **GenAI (Report Writing)** — Generative AI used as a
+report-writing assistant to summarize incidents and adapt
+writing style for different audiences (executives, technical
+teams, customers)
 ## H
 - **Hash** — A fixed-length string generated from data, used to verify integrity
 - **Have I Been Pwned** — Tool that tells you if an email address has appeared
@@ -727,6 +736,9 @@ inspected less strictly than TCP/UDP
 - **Initial Access** — The first phase of an attack where a threat
 actor successfully gains entry into a target environment. Maps to
 the first stage of the MITRE ATT&CK framework
+- **IoC** — Indicator of Compromise, a piece of forensic evidence
+(IP address, domain, file hash, script, tool) that identifies
+potentially malicious activity on a network or system
 ## J
 - **John the Ripper** — Free open source password cracking tool that
 automatically detects hash types and supports wordlist, single and
