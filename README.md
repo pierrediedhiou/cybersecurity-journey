@@ -42,6 +42,8 @@ working in the field as a SOC Analyst.
 <img width="760" height="635" alt="Screenshot 2026-11-19 at 16 53 46" src="https://github.com/user-attachments/assets/872ddb0a-fddb-4afc-a957-3c165b6888d3" />
 <img width="760" height="635" alt="Screenshot 2026-11-19 at 16 46 39" src="https://github.com/user-attachments/assets/d56aca2e-a0a5-4534-9f49-3b56094a341f" />
 <img width="755" height="626" alt="Screenshot 2026-11-24 at 11 55 49" src="https://github.com/user-attachments/assets/776b0302-4222-4b1e-b470-3b47fefbd7b0" />
+<img width="751" height="626" alt="Screenshot 2026-12-10 at 13 16 36" src="https://github.com/user-attachments/assets/fb392929-c2f9-4e5c-9d90-62795d3dba1d" />
+
 
 
 ## Certifications
