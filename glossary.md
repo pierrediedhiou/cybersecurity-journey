@@ -739,6 +739,7 @@ the first stage of the MITRE ATT&CK framework
 - **IoC** — Indicator of Compromise, a piece of forensic evidence
 (IP address, domain, file hash, script, tool) that identifies
 potentially malicious activity on a network or system
+- **IAB** — Initial Access Brokers (cyber criminals who sell access to organizations' networks)
 ## J
 - **John the Ripper** — Free open source password cracking tool that
 automatically detects hash types and supports wordlist, single and
