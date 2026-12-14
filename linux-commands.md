@@ -2428,3 +2428,56 @@ crontab -l
 cat /etc/crontab
 ls /etc/cron.*
 ```
+## Splunk CLI — Server Administration
+
+### Splunk Service Management
+| Command | Description |
+|---------|-------------|
+| `splunk start` | Start the Splunk server |
+| `splunk stop` | Stop the Splunk server |
+| `splunk restart` | Restart the Splunk server |
+| `splunk enable boot-start` | Configure Splunk to auto-start on system boot |
+| `splunk status` | Check current state of the Splunk server (running/stopped/errors) |
+
+### Splunk Data and Search Commands
+| Command | Description |
+|---------|-------------|
+| `splunk add oneshot <file>` | Add a single event/file to the Splunk index (useful for testing) |
+| `splunk search "<query>"` | Search for data in the Splunk index from the CLI |
+| `splunk help` | View all available Splunk CLI commands with descriptions and syntax |
+
+### Common Splunk CLI Usage Examples
+```bash
+# Start Splunk
+splunk start
+
+# Enable Splunk to start automatically on boot
+splunk enable boot-start
+
+# Check if Splunk is running
+splunk status
+
+# Add a single log file for testing
+splunk add oneshot /var/log/auth.log
+
+# Search from the command line
+splunk search "index=windows EventCode=4625" -maxout 10
+
+# View all CLI commands
+splunk help commands
+
+# Restart Splunk after a config change
+splunk restart
+```
+
+### Splunk Installation Verification
+```bash
+# Check Splunk version
+splunk version
+
+# Check Splunk installation path
+which splunk
+
+# View Splunk logs (for troubleshooting)
+tail -f $SPLUNK_HOME/var/log/splunk/splunkd.log
+```
