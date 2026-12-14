@@ -1114,6 +1114,62 @@ index=windows sourcetype=WinEventLog EventCode=4625
 | where count > 10
 | sort -count
 ```
+## Splunk — SOC Lab Setup
+
+### Setting Up a Personal SOC Lab with Splunk
+Building a home SOC lab with Splunk is one of the best ways to
+practice log analysis, detection writing and SIEM searches
+outside of a job.
+
+**Basic lab setup workflow:**
+1. Install Splunk (free Enterprise trial or Splunk Free)
+2. Start Splunk service (splunk start)
+3. Enable boot-start so it survives reboots
+4. Add log sources — Windows Event Logs, Sysmon, Linux syslog
+5. Use splunk add oneshot to quickly test with sample log files
+6. Practice SPL searches against your ingested data
+7. Build dashboards and alerts to simulate real SOC work
+
+---
+
+### Splunk CLI vs Web Interface
+| | CLI | Web Interface |
+|---|---|---|
+| **Use case** | Server administration, automation, scripting | Searching, dashboards, visualization |
+| **Commands** | start, stop, restart, status, add oneshot | SPL search bar, Search & Reporting app |
+| **Best for** | Setting up and maintaining the Splunk server | Day-to-day analyst investigation work |
+
+---
+
+### Practicing with splunk add oneshot
+The `oneshot` command is extremely useful for lab practice —
+it lets you quickly load a single log file for testing without
+setting up a full forwarder pipeline.
+
+```bash
+# Add a sample auth.log for practice
+splunk add oneshot /var/log/auth.log -index main -sourcetype syslog
+
+# Add a Sysmon export for practice
+splunk add oneshot sysmon_export.xml -index windows -sourcetype XmlWinEventLog
+```
+
+This is ideal for testing SPL searches against real-world sample
+data (like TryHackMe pcaps or sample logs) without building a
+full ingestion pipeline.
+
+---
+
+### SOC Lab Build Checklist
+✅ Install Splunk and verify with splunk status
+✅ Enable boot-start for persistence across reboots
+✅ Set up at least one Windows VM forwarding Sysmon logs
+✅ Set up at least one Linux VM forwarding auth.log via syslog
+✅ Use splunk add oneshot to test sample TryHackMe log files
+✅ Practice writing SPL searches from your soc-notes.md examples
+✅ Build at least one dashboard (failed logins, process creation)
+✅ Create at least one alert (ex: 10+ failed logins in 5 minutes)
+✅ Document your lab setup as a portfolio project on GitHub
 
 **Failed logins followed by success:**
 ```spl
