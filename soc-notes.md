@@ -3406,3 +3406,131 @@ with incident data
 ✅ Document what has already been done to avoid duplicate work
 ✅ If using GenAI, verify all technical details against raw evidence
 ✅ Never include sensitive incident data in public AI tools
+## Splunk Data Manipulation and Configuration
+
+### Splunk Configuration Files Overview
+| Config File | Purpose |
+|-------------|---------|
+| **inputs.conf** | Defines what data Splunk ingests and from where |
+| **props.conf** | Defines parsing rules for specific source types |
+| **transforms.conf** | Defines data transformations and enrichments |
+| **outputs.conf** | Defines where indexed data is forwarded to |
+
+### How They Work Together
+inputs.conf
+    ↓ (defines WHAT to collect and FROM WHERE)
+props.conf
+    ↓ (defines HOW to parse the raw data into events)
+transforms.conf
+    ↓ (defines additional transformations/enrichments)
+outputs.conf
+    ↓ (defines WHERE processed data is sent, if forwarding)
+Indexed and searchable in Splunk
+
+---
+
+### Splunk Configuration Directory Structure
+| Location | Purpose | Edit Here? |
+|----------|---------|-----------|
+| `/opt/splunk/etc/system/default` | Default configuration files shipped with Splunk | ❌ Never — overwritten on updates |
+| `/opt/splunk/etc/system/local` | Custom configuration overrides | ✅ Yes — takes priority over default |
+
+**Golden rule:**
+✅ ALWAYS make custom changes in /opt/splunk/etc/system/local
+❌ NEVER edit files in /opt/splunk/etc/system/default
+   (they get overwritten on every Splunk update)
+
+Splunk config layering: local overrides default
+
+---
+
+### inputs.conf — Example
+```ini
+# /opt/splunk/etc/system/local/inputs.conf
+
+[monitor:///var/log/auth.log]
+sourcetype = linux_auth
+index = main
+
+[monitor:///var/log/vpn/]
+sourcetype = vpn_logs
+index = main
+```
+
+### props.conf — Example
+```ini
+# /opt/splunk/etc/system/local/props.conf
+
+[vpn_logs]
+TIME_FORMAT = %Y-%m-%d %H:%M:%S
+LINE_BREAKER = ([\r\n]+)
+SHOULD_LINEMERGE = false
+```
+
+### transforms.conf — Example
+```ini
+# /opt/splunk/etc/system/local/transforms.conf
+
+[mask_credit_cards]
+REGEX = \d{4}-\d{4}-\d{4}-(\d{4})
+FORMAT = XXXX-XXXX-XXXX-$1
+DEST_KEY = _raw
+```
+
+### outputs.conf — Example
+```ini
+# /opt/splunk/etc/system/local/outputs.conf
+
+[tcpout]
+defaultGroup = remote_indexers
+
+[tcpout:remote_indexers]
+server = 10.0.1.50:9997
+```
+
+---
+
+### Searching Ingested Data
+Once data is ingested via inputs.conf, search it with:
+```spl
+index=main sourcetype=vpn_logs
+```
+
+**More examples using the same pattern:**
+```spl
+# View all VPN logs
+index=main sourcetype=vpn_logs
+
+# View auth logs
+index=main sourcetype=linux_auth
+
+# Count events by sourcetype (verify ingestion worked)
+index=main | stats count by sourcetype
+
+# Check for parsing errors after config changes
+index=_internal sourcetype=splunkd log_level=ERROR
+```
+
+---
+
+### Splunk Config Troubleshooting Workflow
+1. Make config change in /opt/splunk/etc/system/local/
+2. Restart Splunk: splunk restart
+3. Check for ingestion: index=main | stats count by sourcetype
+4. Check for errors: index=_internal sourcetype=splunkd log_level=ERROR
+5. Verify event parsing with: index=main sourcetype=<your_sourcetype>
+6. If events are not breaking correctly — check LINE_BREAKER in props.conf
+7. If timestamps are wrong — check TIME_FORMAT in props.conf
+
+---
+
+### Splunk Data Manipulation Checklist
+✅ Never edit files in /opt/splunk/etc/system/default
+✅ Always create/edit configs in /opt/splunk/etc/system/local
+✅ Use inputs.conf to define new data sources
+✅ Use props.conf to fix parsing issues (timestamps, line breaking)
+✅ Use transforms.conf for field extraction or data masking
+✅ Use outputs.conf only when forwarding to another Splunk instance
+✅ Restart Splunk after any config file changes
+✅ Verify ingestion with index=_internal error checks
+✅ Test searches against new sourcetype before building dashboards
