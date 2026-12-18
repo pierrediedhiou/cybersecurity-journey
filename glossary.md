@@ -150,6 +150,11 @@ the Initial Access phase of an attack
 normal authentication and gain unauthorized, repeatable access
 to a system, network or application. Installed during the
 persistence phase to maintain long-term access
+- **BREAK_ONLY_BEFORE** — A props.conf stanza setting used to
+define event boundaries by specifying a regex pattern that marks
+the START of a new event. Splunk breaks the data stream into
+separate events only at lines matching this pattern, keeping
+everything else merged into the preceding event
 ## C
 - **cat** — Linux command meaning concatenate, used to display file contents
 - **Censys** — Search engine for Internet-connected hosts, websites, certificates,
