@@ -3534,3 +3534,91 @@ index=_internal sourcetype=splunkd log_level=ERROR
 ✅ Restart Splunk after any config file changes
 ✅ Verify ingestion with index=_internal error checks
 ✅ Test searches against new sourcetype before building dashboards
+## Splunk Event Line Breaking — BREAK_ONLY_BEFORE
+
+### The Problem It Solves
+Some log files contain multi-line events (stack traces, multi-line
+network logs, application logs with wrapped text). Without proper
+configuration, Splunk may incorrectly break these into multiple
+separate events instead of treating them as one.
+
+### BREAK_ONLY_BEFORE vs LINE_BREAKER
+| Setting | Behavior |
+|---------|----------|
+| **LINE_BREAKER** | Breaks events at every match of the regex (default behavior) |
+| **BREAK_ONLY_BEFORE** | Only starts a NEW event when the regex matches; everything else merges into the current event until the next match |
+Example multi-line log:
+[Network-log]: Connection established 10.0.0.5:443
+Status: Success
+Bytes sent: 4096
+Bytes received: 8192
+[Network-log]: Connection established 10.0.0.6:80
+Status: Failed
+
+With `BREAK_ONLY_BEFORE = ^\[Network-log\]:`, Splunk treats each
+block starting with `[Network-log]:` as ONE complete event,
+including all the following lines (Status, Bytes sent, etc)
+until the next `[Network-log]:` line appears.
+
+---
+
+### props.conf Example — BREAK_ONLY_BEFORE
+```ini
+# /opt/splunk/etc/system/local/props.conf
+
+[network_logs]
+BREAK_ONLY_BEFORE = ^\[Network-log\]:
+SHOULD_LINEMERGE = true
+TIME_FORMAT = %Y-%m-%d %H:%M:%S
+```
+
+### Regex Breakdown
+| Part | Meaning |
+|------|---------|
+| `^` | Start of the line |
+| `\[` | Literal opening square bracket (escaped) |
+| `Network-log` | Literal text to match |
+| `\]` | Literal closing square bracket (escaped) |
+| `:` | Literal colon |
+
+**Result:** Only lines starting with `[Network-log]:` trigger a
+new event boundary — everything else is merged into that event.
+
+---
+
+### Related props.conf Line Breaking Settings
+| Setting | Purpose |
+|---------|---------|
+| `LINE_BREAKER` | Regex defining where to break events (most common method) |
+| `BREAK_ONLY_BEFORE` | Only break before matching lines (for multi-line events) |
+| `BREAK_ONLY_BEFORE_DATE` | Only break before a recognized date/timestamp |
+| `SHOULD_LINEMERGE` | Whether to merge multiple lines into one event (true/false) |
+| `MAX_EVENTS` | Maximum number of lines allowed in a single event |
+
+---
+
+### Testing Event Breaking in Splunk
+```spl
+# After configuring BREAK_ONLY_BEFORE, verify correct event breaking
+index=main sourcetype=network_logs
+| head 5
+
+# Check event count — should match expected number of logical events,
+# not the raw line count
+index=main sourcetype=network_logs | stats count
+
+# If events are breaking incorrectly, check for parsing errors
+index=_internal sourcetype=splunkd log_level=ERROR source=*network_logs*
+```
+
+---
+
+### Splunk Line Breaking Troubleshooting Checklist
+✅ Identify the unique pattern that marks the START of each event
+✅ Use BREAK_ONLY_BEFORE for multi-line events (stack traces,
+   network logs, structured multi-line records)
+✅ Use LINE_BREAKER for simple single-line-per-event logs
+✅ Escape special regex characters like [ ] ( ) . in the pattern
+✅ Test with a small sample before applying to production data
+✅ Verify event count makes logical sense after the change
+✅ Restart Splunk after modifying props.conf
