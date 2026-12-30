@@ -3622,3 +3622,223 @@ index=_internal sourcetype=splunkd log_level=ERROR source=*network_logs*
 ✅ Test with a small sample before applying to production data
 ✅ Verify event count makes logical sense after the change
 ✅ Restart Splunk after modifying props.conf
+## Elastic Stack — Logstash
+
+### What is Logstash?
+Logstash is the data processing component of the Elastic Stack
+(ELK — Elasticsearch, Logstash, Kibana). It ingests data from
+multiple sources, transforms it through filters, and sends it
+to a destination (typically Elasticsearch).
+Input → Filter → Output
+(collect) (transform) (send)
+
+---
+
+### Logstash Pipeline Structure
+Every Logstash configuration follows the same three-stage pattern:
+input {
+
+Where the data comes from
+
+}
+
+filter {
+
+How the data is transformed/enriched
+
+}
+
+output {
+
+Where the data is sent
+
+}
+
+---
+
+### Logstash Input Plugins
+| Plugin | Purpose | Required Settings |
+|--------|---------|-------------------|
+| **file** | Monitor and ingest a local log file (ex: Linux syslog) | path |
+| **beats** | Receive data from Filebeat/Winlogbeat agents | port |
+| **tcp/udp** | Receive data over network sockets | port |
+| **google_cloud_storage** | Ingest data from GCS buckets | bucket_id |
+| **syslog** | Receive syslog messages over network | port, protocol |
+
+**Example — file input (Linux syslog):**
+```ruby
+input {
+  file {
+    path => "/var/log/syslog"
+    start_position => "beginning"
+    sincedb_path => "/dev/null"
+  }
+}
+```
+
+**Example — Google Cloud Storage input:**
+```ruby
+input {
+  google_cloud_storage {
+    bucket_id => "my-log-bucket"
+    interval => 60
+  }
+}
+```
+
+---
+
+### Logstash Filter Plugins
+| Plugin | Purpose |
+|--------|---------|
+| **mutate** | Rename, replace and modify event fields |
+| **prune** | Remove unwanted fields from events |
+| **grok** | Parse unstructured text into structured fields using patterns |
+| **date** | Parse and set the correct timestamp field |
+| **geoip** | Enrich events with geographic location from an IP address |
+| **json** | Parse JSON formatted log data |
+
+**Example — mutate filter:**
+```ruby
+filter {
+  mutate {
+    rename => { "src" => "source_ip" }
+    replace => { "severity" => "high" }
+    remove_field => [ "unwanted_field" ]
+  }
+}
+```
+
+**Example — prune filter:**
+```ruby
+filter {
+  prune {
+    whitelist_names => [ "timestamp", "source_ip", "message", "severity" ]
+  }
+}
+```
+
+**Example — grok filter (parsing syslog):**
+```ruby
+filter {
+  grok {
+    match => { "message" => "%{SYSLOGTIMESTAMP:timestamp} %{SYSLOGHOST:hostname} %{DATA:program}: %{GREEDYDATA:log_message}" }
+  }
+}
+```
+
+---
+
+### Logstash Output Plugins
+| Plugin | Purpose | Required Settings |
+|--------|---------|-------------------|
+| **stdout** | Print events to the console (debugging) | codec (optional) |
+| **elasticsearch** | Send processed data to Elasticsearch | hosts, index |
+| **syslog** | Forward events to a remote syslog server | host, port, protocol |
+| **file** | Write events to a local file | path |
+
+**Example — stdout output (for testing/debugging):**
+```ruby
+output {
+  stdout {
+    codec => rubydebug
+  }
+}
+```
+
+**Example — syslog output block:**
+```ruby
+output {
+  syslog {
+    host => "10.0.1.50"
+    port => 514
+    protocol => "udp"
+  }
+}
+```
+
+**Example — elasticsearch output:**
+```ruby
+output {
+  elasticsearch {
+    hosts => ["localhost:9200"]
+    index => "syslog-%{+YYYY.MM.dd}"
+  }
+}
+```
+
+---
+
+### Complete Logstash Pipeline Example
+```ruby
+input {
+  file {
+    path => "/var/log/syslog"
+    start_position => "beginning"
+  }
+}
+
+filter {
+  grok {
+    match => { "message" => "%{SYSLOGTIMESTAMP:timestamp} %{SYSLOGHOST:hostname} %{DATA:program}: %{GREEDYDATA:log_message}" }
+  }
+  mutate {
+    rename => { "hostname" => "host_name" }
+  }
+  prune {
+    whitelist_names => [ "timestamp", "host_name", "program", "log_message" ]
+  }
+}
+
+output {
+  stdout {
+    codec => rubydebug
+  }
+  elasticsearch {
+    hosts => ["localhost:9200"]
+    index => "syslog-%{+YYYY.MM.dd}"
+  }
+}
+```
+
+---
+
+### Logstash vs Splunk — Quick Comparison
+| | Logstash (Elastic Stack) | Splunk |
+|---|---|---|
+| **Pipeline stages** | input / filter / output | inputs.conf / props.conf+transforms.conf / outputs.conf |
+| **Config format** | Ruby-style blocks (.conf) | INI-style stanzas (.conf) |
+| **Parsing language** | grok patterns | regex (LINE_BREAKER, etc) |
+| **Field renaming** | mutate filter | EXTRACT / eval in search |
+| **Field removal** | prune filter | fields.conf or search-time filtering |
+| **Cost model** | Free, open source | Licensed (volume-based) |
+
+---
+
+### Logstash Testing and Troubleshooting
+```bash
+# Test a Logstash config file for syntax errors
+bin/logstash --config.test_and_exit -f /etc/logstash/conf.d/syslog.conf
+
+# Run Logstash with a specific config file
+bin/logstash -f /etc/logstash/conf.d/syslog.conf
+
+# Run Logstash with stdin input for quick testing
+bin/logstash -e 'input { stdin {} } output { stdout {} }'
+
+# Check Logstash logs for errors
+tail -f /var/log/logstash/logstash-plain.log
+```
+
+---
+
+### Logstash SOC Lab Checklist
+✅ Define input source (file, beats, syslog, etc)
+✅ Use grok to parse unstructured log formats
+✅ Use mutate to rename fields for consistency
+✅ Use prune to remove unnecessary/noisy fields
+✅ Use date filter to ensure correct event timestamps
+✅ Test with stdout output before sending to Elasticsearch
+✅ Validate config syntax with --config.test_and_exit
+✅ Monitor logstash-plain.log for pipeline errors
+✅ Use geoip filter to enrich IP addresses with location data
