@@ -819,6 +819,9 @@ Initial Access technique
 use legitimate, pre-installed system tools (ls, cat, wget, ssh,
 curl, bash) to carry out malicious activity, making detection
 harder because no custom malware is dropped
+- **Logstash** — An Elastic Stack component that provides advanced
+filtering, parsing and enrichment of log data before sending it
+to Elasticsearch for indexing and storage
 ## M
 - **Machine Account** — Windows computer account, always ends with $ symbol
 - **Malware** — Malicious software designed to damage or gain unauthorized access
@@ -915,6 +918,8 @@ to stop or limit damage from threats before or after they occur
 - **Malware** — Software or code created to damage systems, steal
 information or allow unauthorized access. Includes many types
 such as ransomware, spyware, adware, wipers and more
+- **mutate** — A Logstash filter plugin used to rename, replace
+and modify event fields during processing
 ## N
 - **NAT** — Network Address Translation, maps private IPs to a public IP
 - **Nmap** — Network scanning tool used to discover open ports and services
@@ -1149,6 +1154,8 @@ analysis tools examine PE file structure without running it
 - **props.conf** — A Splunk configuration file that defines data
 parsing rules and settings for specific source types or data
 sources, controlling how raw data is broken into events
+- **prune** — A Logstash filter plugin used to remove unwanted
+fields from events, reducing noise and storage size
 ## Q
 - **Query String** — The part of a URL starting with ? that sends
 parameters to the server (ex: ?search=hacking). Can be exploited
